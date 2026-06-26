@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Предложение</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #2c3e50;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Основной контейнер */
+        .container {
+            background: #ecf0f1;
+            border-radius: 30px;
+            padding: 40px 30px;
+            max-width: 450px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            min-height: 320px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Блокирующий слой (активен вне времени) */
+        #timeBlock {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            backdrop-filter: blur(6px);
+        }
+        #timeBlock h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+        #timeBlock p {
+            font-size: 1.3rem;
+            max-width: 400px;
+            line-height: 1.6;
+        }
+        #timer {
+            font-size: 2rem;
+            margin-top: 15px;
+            font-weight: bold;
+            color: #f1c40f;
+        }
+        .hidden {
+            display: none !important;
+        }
+
+        /* Остальные стили (как раньше) */
+        h1 {
+            font-size: 2.2rem;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        p {
+            font-size: 1.2rem;
+            color: #34495e;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+        .btn {
+            padding: 14px 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin: 5px;
+        }
+        .btn-yes {
+            background: #27ae60;
+            color: white;
+        }
+        .btn-yes:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(39, 174, 96, 0.5);
+        }
+        .btn-next {
+            background: #2980b9;
+            color: white;
+            padding: 12px 50px;
+        }
+        .btn-next:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(41, 128, 185, 0.5);
+        }
+        .btn-no-evil {
+            background: #e74c3c;
+            color: white;
+            position: absolute;
+            transition: left 0.15s ease, top 0.15s ease;
+            cursor: pointer;
+            z-index: 10;
+        }
+        .btn-container {
+            position: relative;
+            height: 80px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            padding: 0 10px;
+        }
+        .btn-yes-fixed {
+            /* статичная */
+        }
+        .btn-no-wrapper {
+            position: relative;
+            width: 50%;
+            height: 100%;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .response-box {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 20px;
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #2c3e50;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed #95a5a6;
+        }
+        #finalMsg {
+            font-size: 1.3rem;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Блокировка по времени -->
+<div id="timeBlock">
+    <h1>⏳ Ещё не время</h1>
+    <p>Страница доступна <strong>только с 22:00 до 23:00</strong>.<br>Загляни позже!</p>
+    <div id="timer">--:--:--</div>
+</div>
+
+<!-- Основное содержимое -->
+<div class="container" id="app">
+    <!-- Шаг 1 -->
+    <div id="step1" class="fade-in">
+        <h1>👋 Привет</h1>
+        <p>Есть вопрос</p>
+        <button class="btn btn-next" id="btnNext">Дальше</button>
+    </div>
+
+    <!-- Шаг 2 -->
+    <div id="step2" class="hidden fade-in">
+        <h1>🤔 Давай встречаться?</h1>
+        <p>Ответь честно</p>
+        <div class="btn-container" id="evilContainer">
+            <button class="btn btn-yes btn-yes-fixed" id="btnYes">Да</button>
+            <div class="btn-no-wrapper">
+                <button class="btn btn-no-evil" id="btnNo">Нет</button>
+            </div>
+        </div>
+        <div id="response" class="response-box hidden"></div>
+    </div>
+
+    <!-- Шаг 3: Финал -->
+    <div id="finalScreen" class="hidden fade-in">
+        <h1>😏 Ну ок</h1>
+        <p id="finalMsg">Я в ахуе, но мне приятно</p>
+        <button class="btn btn-next" id="btnReset">Начать сначала</button>
+    </div>
+</div>
+
+<!-- Форма отправки -->
+<form id="resultForm" action="https://formspree.io/f/maqgowqo" method="POST" style="display:none;">
+    <input type="hidden" name="answer" id="answerField" value="">
+</form>
+
+<script>
+    (function() {
+        // ---- ПРОВЕРКА ВРЕМЕНИ ----
+        const timeBlock = document.getElementById('timeBlock');
+        const timerEl = document.getElementById('timer');
+
+        function checkTimeAndShow() {
+            const now = new Date();
+            const hours = now.getHours();
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            // Доступно с 22:00 до 22:59:59 (или до 23:00:00)
+            const isAvailable = (hours >= 22 && hours < 23);
+
+            if (isAvailable) {
+                timeBlock.classList.add('hidden');
+                // запускаем основное приложение
+                initApp();
+            } else {
+                timeBlock.classList.remove('hidden');
+                // обновляем таймер до 22:00
+                updateTimer();
+                // проверяем каждую секунду
+                setTimeout(checkTimeAndShow, 1000);
+            }
+        }
+
+        function updateTimer() {
+            const now = new Date();
+            let target = new Date(now);
+            target.setHours(22, 0, 0, 0); // 22:00:00
+            // если уже больше 22:00, то цель - завтрашняя 22:00
+            if (now.getHours() >= 22) {
+                target.setDate(target.getDate() + 1);
+            }
+            const diff = target - now;
+            if (diff <= 0) {
+                timerEl.textContent = '00:00:00';
+                return;
+            }
+            const hrs = Math.floor(diff / 3600000);
+            const mins = Math.floor((diff % 3600000) / 60000);
+            const secs = Math.floor((diff % 60000) / 1000);
+            timerEl.textContent = 
+                String(hrs).padStart(2, '0') + ':' +
+                String(mins).padStart(2, '0') + ':' +
+                String(secs).padStart(2, '0');
+        }
+
+        // ---- ОСНОВНАЯ ЛОГИКА (запускается только в доступное время) ----
+        function initApp() {
+            // если уже запущена, не дублируем
+            if (window._appInitialized) return;
+            window._appInitialized = true;
+
+            const step1 = document.getElementById('step1');
+            const step2 = document.getElementById('step2');
+            const finalScreen = document.getElementById('finalScreen');
+            const responseBox = document.getElementById('response');
+
+            const btnNext = document.getElementById('btnNext');
+            const btnYes = document.getElementById('btnYes');
+            const btnNo = document.getElementById('btnNo');
+            const btnReset = document.getElementById('btnReset');
+            const finalMsg = document.getElementById('finalMsg');
+
+            const evilContainer = document.getElementById('evilContainer');
+            const noWrapper = document.querySelector('.btn-no-wrapper');
+            const resultForm = document.getElementById('resultForm');
+            const answerField = document.getElementById('answerField');
+
+            function sendResult(answer) {
+                answerField.value = answer;
+                fetch(resultForm.action, {
+                    method: 'POST',
+                    body: new FormData(resultForm),
+                    headers: { 'Accept': 'application/json' }
+                })
+                .then(() => console.log('Отправлено:', answer))
+                .catch(() => console.warn('Ошибка отправки'));
+            }
+
+            function showStep(step) {
+                [step1, step2, finalScreen].forEach(el => el.classList.add('hidden'));
+                step.classList.remove('hidden');
+                step.style.animation = 'none';
+                requestAnimationFrame(() => {
+                    step.style.animation = 'fadeIn 0.5s ease';
+                });
+            }
+
+            function moveEvilBtn() {
+                if (!noWrapper) return;
+                const wrapperRect = noWrapper.getBoundingClientRect();
+                const btnW = btnNo.offsetWidth || 80;
+                const btnH = btnNo.offsetHeight || 50;
+                const pad = 10;
+                const maxX = wrapperRect.width - btnW - pad;
+                const maxY = wrapperRect.height - btnH - pad;
+                if (maxX <= 0 || maxY <= 0) return;
+                const left = Math.random() * maxX;
+                const top = Math.random() * maxY;
+                btnNo.style.left = left + 'px';
+                btnNo.style.top = top + 'px';
+                btnNo.style.position = 'absolute';
+            }
+
+            btnNext.addEventListener('click', () => {
+                showStep(step2);
+                btnNo.style.position = 'static';
+                btnNo.style.left = 'auto';
+                btnNo.style.top = 'auto';
+                setTimeout(() => {}, 50);
+            });
+
+            btnYes.addEventListener('click', () => {
+                sendResult('Да!');
+                finalMsg.textContent = 'Я в ахуе, но мне приятно';
+                showStep(finalScreen);
+            });
+
+            btnNo.addEventListener('click', (e) => {
+                e.stopPropagation();
+                window.close();
+                responseBox.classList.remove('hidden');
+                responseBox.textContent = 'Ну ладно...';
+                setTimeout(() => {
+                    window.close();
+                    responseBox.textContent = 'Закрой вкладку, если не закрылась';
+                }, 1000);
+            });
+
+            btnNo.addEventListener('mouseover', moveEvilBtn);
+
+            btnReset.addEventListener('click', () => {
+                responseBox.classList.add('hidden');
+                responseBox.textContent = '';
+                btnNo.style.position = 'static';
+                btnNo.style.left = 'auto';
+                btnNo.style.top = 'auto';
+                showStep(step1);
+            });
+
+            window.addEventListener('resize', () => {
+                if (!step2.classList.contains('hidden') && btnNo.style.position === 'absolute') {
+                    moveEvilBtn();
+                }
+            });
+
+            // Запуск с первого шага
+            showStep(step1);
+        }
+
+        // Запускаем проверку времени при загрузке
+        checkTimeAndShow();
+    })();
+</script>
+
+</body>
+</html>
